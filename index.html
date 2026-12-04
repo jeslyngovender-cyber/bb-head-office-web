@@ -28556,7 +28556,16 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
       [/^(?:(?:that s )?(?:great|good|awesome|amazing|nice|perfect|excellent|brilliant)(?: job| work)?|well done|good job|nice work|you re (?:great|amazing|good))$/, "Thank you, I'm glad that helped. Anything else?"],
       [/^(?:ok|okay|alright|all right|cool|sharp|sure|i see)$/, 'Sure. What would you like next?'],
       [/^(?:wait|hold on|one (?:moment|second|sec)|just a (?:moment|second|sec|minute)|give me a (?:moment|second|sec|minute))$/, 'Take your time.'],
-      [/^(?:sorry|my mistake|excuse me)$/, 'No problem at all.']
+      [/^(?:sorry|my mistake|excuse me)$/, 'No problem at all.'],
+      [/^(?:who are you|what are you|what is your name|what s your name|tell me about yourself|introduce yourself)$/, "I'm Agent B, the Head Office assistant. I read your asset data and show it to you."],
+      [/^(?:are you (?:a |an )?(?:real|human|person|robot|ai|live|bot|actual)(?: .*)?|is this (?:a )?(?:real|live) person|am i talking to (?:a )?(?:real|human|person).*)$/, "I'm an AI assistant built into this app, not a person. I only read and show your Head Office data."],
+      [/^(?:you are|you re|youre) (?:so |very |really )?(?:amazing|great|good|smart|clever|awesome|the best|brilliant|fast|helpful)(?: .*)?$/, "Thank you. Ask me anything about your assets."],
+      [/^(?:that was wrong|that s wrong|that is wrong|wrong answer|not what i asked|that is not right|that s not right|you got it wrong|no that s wrong)$/, "Sorry about that. Please ask again in different words and I'll try again."],
+      [/^(?:(?:can you |could you |please )?(?:speak|talk) (?:a bit |a little )?(?:slower|slowly|faster|louder|quieter)|slow down|louder please)$/, "I can't change my speaking speed yet. I'll show every answer on screen as well."],
+      [/^(?:tell me a joke|say something funny|make me laugh)$/, "Jokes aren't my strength. I'm better with assets. What would you like to see?"],
+      [/^(?:i am tired|i m tired|long day|what a day|i am exhausted)$/, 'Sounds like a long day. I can give you a quick daily briefing if that helps.'],
+      [/^(?:good night|goodnight|night night|sleep well)$/, 'Good night. See you tomorrow.'],
+      [/^(?:never mind|forget it|cancel that)$/, 'No problem. Ask me when you are ready.']
     ];
     const found = replies.find(([pattern]) => pattern.test(question));
     if (found) return found[1];
