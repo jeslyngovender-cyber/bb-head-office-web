@@ -12975,6 +12975,24 @@ body:has(#pg-fullcount.on) #tracker-dashboard-circle,body:has(#pg-radar.on) #tra
   #bb-agent-theme #bb-agent-holo :is(.bb-holo-head, .bb-holo-tile) { position: relative; overflow: hidden; display: block; width: 100%; min-height: 44px; padding: 7px 10px; border: 1px solid #ffd54ab3; border-radius: 12px; color: #eef6ff; text-align: center; background: linear-gradient(160deg, #123257d9, #0a1424d9 65%); box-shadow: 0 0 18px #ffc62e38, inset 0 0 22px #5bb8ff24; backdrop-filter: blur(5px); }
   #bb-agent-holo :is(.bb-holo-head, .bb-holo-tile)::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #8fd0ff12 0 1px, transparent 1px 4px); }
   #bb-agent-holo span, #bb-agent-holo small, #bb-agent-holo em, #bb-agent-holo strong { display: block; overflow-wrap: anywhere; }
+  /* Hologram projection: answers unfold out of the robot's open hand, left to right, one tile after another */
+  @keyframes bbHoloIn {
+    0% { opacity: 0; transform: perspective(760px) translateX(-46px) rotateY(24deg) scale(.9); filter: blur(8px) brightness(2.2) saturate(1.6); clip-path: inset(-24px 100% -24px -24px); }
+    45% { opacity: .9; filter: blur(2px) brightness(1.7) saturate(1.4); clip-path: inset(-24px -24px -24px -24px); }
+    70% { opacity: 1; filter: blur(0) brightness(1.25); transform: perspective(760px) translateX(0) rotateY(0) scale(1.012); }
+    100% { opacity: 1; transform: none; filter: none; clip-path: inset(-24px); }
+  }
+  @keyframes bbHoloLine { 0% { opacity: 0; transform: scaleX(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1); } }
+  @media (prefers-reduced-motion: no-preference) {
+    #bb-agent-theme :is(#bb-agent-reply, #bb-agent-figure > *, #bb-agent-holo > *, #bb-agent-pop > *) { transform-origin: 0 50%; animation: bbHoloIn 1.15s cubic-bezier(.16, .8, .24, 1) both; }
+    #bb-agent-theme :is(#bb-agent-figure, #bb-agent-holo, #bb-agent-pop) > :nth-child(2) { animation-delay: .08s; }
+    #bb-agent-theme :is(#bb-agent-figure, #bb-agent-holo, #bb-agent-pop) > :nth-child(3) { animation-delay: .16s; }
+    #bb-agent-theme :is(#bb-agent-figure, #bb-agent-holo, #bb-agent-pop) > :nth-child(4) { animation-delay: .24s; }
+    #bb-agent-theme :is(#bb-agent-figure, #bb-agent-holo, #bb-agent-pop) > :nth-child(5) { animation-delay: .32s; }
+    #bb-agent-theme :is(#bb-agent-figure, #bb-agent-holo, #bb-agent-pop) > :nth-child(6) { animation-delay: .4s; }
+    #bb-agent-theme :is(#bb-agent-figure, #bb-agent-holo, #bb-agent-pop) > :nth-child(7) { animation-delay: .48s; }
+    #bb-agent-theme :is(#bb-agent-figure, #bb-agent-holo, #bb-agent-pop) > :nth-child(n+8) { animation-delay: .56s; }
+  }
   #bb-agent-holo span { font-size: 12px; color: #bfe0ff; }
   #bb-agent-holo small { font-size: 11px; color: #aebdd0; }
   #bb-agent-holo em { font-size: 10px; font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: #ffe600; margin-top: 2px; }
