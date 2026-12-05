@@ -30454,6 +30454,7 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
     if (/^(?:how many|count(?: of)?|total(?: number of)?) (?:the )?vga (?:monitors?|screens?|displays?)(?: (?:do we have|are there|we have|have we got|in total|altogether))?$/.test(t)) return 'how many vga screens';
     if (/^(?:(?:b|bee|be|bella) )?(?:good (?:morning|afternoon|evening)|hello|hi|hey|howzit|molo|dumela|sawubona)(?: there| b| bella)?$/.test(t)) return 'hello';
     // finance and everyday phrasings
+    if (/^how many items(?: do we have| are there| in total| altogether)?$/.test(t)) return 'how many assets do we have';
     if (/^what (?:did|have) we (?:send|sent|dispatch\w*)(?: out)?(?: to .+)?$/.test(t)) return 'what is in transit';
     if (/^(?:assets? count|count of assets?|number of assets?|how many in total|how many altogether|how many do we have|gimme the total|give me the total)$/.test(t)) return t.startsWith('give') || t.startsWith('gimme') ? 'daily briefing' : 'how many assets do we have';
     if (/^what (?:do we|have we) (?:own|have|got)$|^list everything$|^show me everything$|^show me the register$|^what s in the system$|^what s loaded$/.test(t)) return 'show me items by type';
