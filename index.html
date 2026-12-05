@@ -27280,7 +27280,7 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
     const index = createIndex(companyAssets,storeStock);
     const subject = request.allStoreUnits ? null : resolve(request.subject,index);
     if (subject?.choices) return {message:'Which item should I check? ' + subject.choices.join(' or ') + '.'};
-    const askItem = {message:'Which item or category should I check? Use the name shown in Inventory.'};
+    const askItem = {message:(typeof request.subject === 'string' && /^[a-z][a-z ]{2,40}$/.test(request.subject.trim()) ? 'I could not find ' + request.subject.trim().replace(/^(?:how many|number of|count of|total)\s+/, '') + ' in your records. ' : '') + 'Which item or category should I check? Use the name shown in Inventory.'};
     const scoped = request.allStoreUnits ? {name:'',unknown:[]} : branchScope(request.scope,companyAssets,subject);
     if (!subject && !request.allStoreUnits && (scoped.error || !scoped.unknown.length || !scoped.unknown.every(word => knownBrands.has(word) ||
       companyAssets.some(row => (' ' + words(row.brand) + ' ').includes(' ' + word + ' '))))) return askItem;
@@ -28562,12 +28562,32 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
       [/^(?:you are|you re|youre) (?:so |very |really )?(?:amazing|great|good|smart|clever|awesome|the best|brilliant|fast|helpful)(?: .*)?$/, "Thank you. Ask me anything about your assets."],
       [/^(?:that was wrong|that s wrong|that is wrong|wrong answer|not what i asked|that is not right|that s not right|you got it wrong|no that s wrong)$/, "Sorry about that. Please ask again in different words and I'll try again."],
       [/^(?:(?:can you |could you |please )?(?:speak|talk) (?:a bit |a little )?(?:slower|slowly|faster|louder|quieter)|slow down|louder please)$/, "I can't change my speaking speed yet. I'll show every answer on screen as well."],
+      [/^(?:are we audit ready|are we ready for the audit|is the register complete|how complete is the register|is the data complete|what data is missing|incomplete records)$/, "I can't judge audit readiness. I can show items without a value, the audit trail and the full count. Ask for any of those."],
+      [/^(?:what stock is low|what is running low|which items are out of stock|what do we need to order|what needs ordering|what should we order|what is on order)$/, "I don't track minimum stock levels or orders. Open Storerooms to see what is held, or Procurement for purchase requests."],
+      [/^(?:what is the month end figure|what is the year to date total|what is the quarter total|what is the capex this month|what did we spend on equipment|how much did we spend on equipment|what is the cost of the (?:cctv|tv|printer|pc) equipment)$/, "I don't hold period totals or purchase costs. I can give today's estimated value, and items captured this month."],
+      [/^(?:report a missing item|report a lost item|report a stolen item)$/, "I can't log missing items by voice. I only read and show records."],
+      [/^(?:what(?: s| is)?) (?:missing|lost|stolen)$/, "I can't search by missing, lost or stolen. I can show items in transit, in the workshop, faulty, or written off."],
+      [/^(?:which equipment is old|how old is our equipment|do we have duplicates|are there any duplicates|any items with the same serial number|show me items without a serial number|which items have no serial number|which equipment fails the most|what breaks the most|how many repairs this month)$/, "I can't answer that yet. I can show faulty items, the workshop queue, and when each item was captured."],
+      [/^(?:how do i print a label|how do i print a barcode|print a label|print a barcode)$/, "I can't print labels for you. I can find an item. Say where is asset and the number."],
+      [/^(?:how do i sign out|how do i log out|how do i log in|how do i sign in)$/, "Sign in and out on the screen yourself. I never see or handle PINs."],
+      [/^(?:next|why|how come)$/, "Tell me what you would like to see next, or say what can you do."],
+      [/^(?:i dont understand|dont understand|i do not get it|i dont get it)$/, "Sorry. Try asking in your own words, for example how many assets do we have. Or say what can you do for a list."],
+      [/^what did (?:the )?(?:[a-z ]+) receive$/, "I can't list receipts by branch. Open In Transit to see what is on its way, or ask what is waiting to be received."],
+      [/^(?:cheers|lekker|sharp|sharp sharp|nice one|ta)$/, "You're welcome."],
+      [/^(?:yes|no|maybe|ja|nope|nah)$/, "Okay. Tell me what you would like to see, or say what can you do."],
+      [/^(?:repeat|repeat that|repeat that please|again|one more time|say that again|say it again|what did you say|pardon)$/, "I have nothing to repeat yet. Ask me a question and I'll answer it."],
+      [/^(?:i do not understand|i don t understand|what do you mean|explain|explain that|what does that mean)$/, "Sorry. Try asking in your own words, for example how many assets do we have. Or say what can you do for a list."],
+      [/^(?:are you sure|is that right|is that correct|double check|check again|show me proof|how do you know|where do these numbers come from|where does this come from|can i trust these numbers|can i trust this|is the data accurate|is this accurate|is this live data|is this live|is this up to date|is it up to date|when was this last updated|when was this updated)$/, "I read your Head Office records at the moment you ask. I never guess or make up a figure. Values are estimates, not accounting values. Ask me again and I'll read them again."],
+      [/^(?:any |are there any )?(?:missing|lost|stolen) items|^which items are (?:missing|lost|stolen)$|^(?:any|are there any) (?:items|assets|equipment) (?:missing|lost|stolen)$/, "I can't search by missing, lost or stolen. I can show items in transit, in the workshop, faulty, or written off."],
+      [/^(?:who is the supplier|which supplier supplied this|who supplied this|supplier|suppliers)$/, "I can't look up suppliers. I can show an item's branch, status and history. Say where is asset and the number."],
+      [/^(?:what(?: is| s)? )?it(?: s)? worth$|^how much is it$/, "Which item do you mean? Say where is asset and the number, or name a type like TVs."],
       [/^(?:tell me a joke|say something funny|make me laugh)$/, "Jokes aren't my strength. I'm better with assets. What would you like to see?"],
       [/^(?:i am tired|i m tired|long day|what a day|i am exhausted)$/, 'Sounds like a long day. I can give you a quick daily briefing if that helps.'],
       [/^(?:good night|goodnight|night night|sleep well)$/, 'Good night. See you tomorrow.'],
       [/^(?:never mind|forget it|cancel that)$/, 'No problem. Ask me when you are ready.']
     ];
-    const found = replies.find(([pattern]) => pattern.test(question));
+    const spaced = question.replace(/['’]/g, ' ').replace(/\s+/g, ' ').trim(), joined = question.replace(/['’]/g, '');
+    const found = replies.find(([pattern]) => pattern.test(question) || pattern.test(spaced) || pattern.test(joined));
     if (found) return found[1];
     if (/^(?:what(?: is| s)? the time|what time is it)$/.test(question)) return 'The time is ' + clock() + '.';
     if (/^(?:who am i|what is my name|what s my name|who is (?:logged|signed) in)$/.test(question)) return saName() ? 'You are signed in as ' + saName() + '.' : 'You are signed in to Head Office.';
@@ -28989,6 +29009,9 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
   }
   // ---- Agent B: how the app works (written from the Head Office screens) ----
   const KNOW = [
+    [/\b(?:change|edit|fix|correct)\b.*\b(?:type|name)\b|\bchange\b.*\bto an? (?:tablet|phone|laptop|tv|printer|monitor)\b/, 'Changing an item type', 'Find the item, change its type or name, and confirm. Its amounts are not changed.', ['Find the item', 'Tap Change type / name', 'Choose the new type', 'Tap Confirm'], '', ''],
+    [/\bhistory\b/, 'Item history', 'Say history of asset and the number. I read what was recorded for it.', ['Say history of asset and the asset number', 'I list what was recorded, newest first'], '', ''],
+    [/\b(?:find|search|look ?up|locate)\b.*\b(?:item|asset|device)\b|^search$/, 'Finding an item', 'Ask me, for example: where is asset, then the number. I show where it is and its history.', ['Say where is asset and the asset number', 'I show the branch and status', 'Say history of asset and the number for its history'], '', ''],
     [/\b(?:edit|change|update|correct)\b.*\bbranch|\bbranch\b.*\bdetails\b/, 'Editing a branch', 'Open Branches and pick the branch to edit it.', ['Open Branches', 'Tap the branch to view it', 'Tap Edit branch details', 'Check, then tap Save changes'], 'branches', 'Branches'],
     [/\b(?:register|add|create|load|new)\b.*\b(?:branch|location)\b/, 'Registering a branch', 'Say register a new branch, and we will fill it in together.', ['Open Branches, then Add Branch', 'Enter the name and location type', 'Add city, province, address and contact', 'Tap Save Branch'], 'branches', 'Branches'],
     [/\b(?:asset type|category|categories|picture)\b/, 'Adding an asset type', 'Open Inventory and use Add Asset Type or Category.', ['Open Inventory', 'Tap Add Asset Type / Category', 'Enter the details and the picture', 'Save'], 'assets', 'Inventory'],
@@ -29005,7 +29028,7 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
     [/\b(?:procurement|purchas(?:e|ing)|quotations?|rfqs?|order)\b/, 'Purchase requests', 'Procurement holds your purchase requests.', ['Open Procurement', 'Start a New Purchase Request', 'Choose category, branch, quantity and priority', 'Tap Submit Request'], 'procurement', 'Procurement'],
     [/\b(?:third party|service equipment|tv manager|router|server)\b/, 'Third party equipment', 'This section records equipment that Betta Bets uses but does not own.', ['Open Third-Party Equipment', 'Register or upload the device', 'Give it a service number of 5 to 12 digits', 'Save'], 'services', 'Third-Party Equipment', 'bbHeadOpenServices'],
     [/\b(?:store ?rooms?|storage|stock)\b/, 'Storerooms', 'Storerooms shows what is held in each storeroom, and the stock movements.', ['Open Storerooms', 'Choose a storeroom', 'Check quantities and movements'], 'storeroom', 'Storerooms'],
-    [/\b(?:transfers?|transit|moving|en route)\b/, 'Transfers', 'In Transit shows assets that are moving between places.', ['Open In Transit', 'Refresh to see the latest transfers'], 'transfers', 'In Transit', 'bbHeadOpenTransfers'],
+    [/\b(?:transfers?|transit|moving|en route|receiv\w*|dispatch\w*)\b/, 'Transfers', 'In Transit shows assets that are moving between places.', ['Open In Transit', 'Refresh to see the latest transfers'], 'transfers', 'In Transit', 'bbHeadOpenTransfers'],
     [/\bfull count\b/, 'Full count', 'Full Count breaks down your assets by where they are.', ['Tap Full Count on the dashboard', 'See live, storerooms and workshop'], 'fullcount', 'Full Count', 'bb4OpenCounts'],
     [/\bradar\b/, 'Live radar', 'Live Radar shows active and completed work.', ['Tap Live Radar on the dashboard', 'Switch between active and completed'], 'radar', 'Live Radar', 'bb4OpenRadar'],
     [/\b(?:automations?|scheduled)\b/, 'Automations', 'Automations run on the server. You can switch each one on or off there.', ['Open Automations', 'Only change one when you mean to change what it does'], 'automations', 'Automations'],
@@ -30325,6 +30348,26 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
     smartRule('(?:(?:whats|what is) )?ready (?:to collect|for collection)|' + SMART_SHOW + 'ready to collect', () => smartListOf('Ready to collect', smartIs.ready, 'ready to collect', 'Nothing is ready to collect.', true)),
     smartRule(SMART_SHOW + 'write ?off approvals', () => smartListOf('Write-off approvals', smartIs.waiting, 'waiting for approval', 'No write-off is waiting for approval.', true)),
     smartRule('(?:' + SMART_SHOW + '(?:daily|morning|todays) (?:briefing|brief|update|summary)|brief me(?: please| today)?)', () => smartBriefing()),
+    smartRule(SMART_SHOW + '(?:items|assets|equipment) (?:worth )?(above|over|more than|greater than|under|below|less than|cheaper than) (?:r )?([0-9][0-9 ]*(?: ?k)?|(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred) (?:thousand|hundred))(?: rands?| zar)?', function smartByValue(...m) {
+      const words = {one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, fifty: 50};
+      const raw = String(m[2] || '').trim();
+      const w = raw.match(/^(\w+) (thousand|hundred)$/);
+      const limit = w ? (words[w[1]] || (w[1] === 'hundred' ? 100 : 0)) * (w[2] === 'thousand' ? 1000 : 100) : (/k$/i.test(raw) ? parseFloat(raw) * 1000 : Number(raw.replace(/ /g, '')));
+      const above = /^(?:above|over|more|greater)/.test(m[1]);
+      if (!limit) return flowTabs('Which amount do you mean? Say for example items above 5000.', 'Amount', [['Done', flowDone]]);
+      return smartUse('Items ' + (above ? 'above ' : 'below ') + limit, () => smartByValue(...m), async ({active}) => {
+        const rows = active.filter(row => { const v = window.getEstimatedAssetValue?.(row) || 0; return above ? v > limit : v > 0 && v < limit; });
+        await smartItems('Items ' + (above ? 'above ' : 'below ') + 'R' + limit, rows.length ? smartCount(rows) + ' ' + (above ? 'above' : 'below') + ' R' + limit + ' estimated value' + (above ? '.' : ', items without a value left out.') : 'No item matches.', rows, null);
+      });
+    }),
+    smartRule('(?:(?:what (?:is|are) |whats )|(?:(?:show|list|give|get)(?: me)? (?:all )?))?(?:the )?(?:top (?:five |ten |5 |10 )?)?(?:most (?:expensive|valuable)|highest (?:value|valued|priced)|biggest value) (?:items?|assets?|equipment)(?: we (?:own|have))?', function smartMostValuable() { return smartUse('Most valuable items', smartMostValuable, async ({active}) => {
+      const rows = active.filter(row => window.getEstimatedAssetValue?.(row)).sort((x, y) => window.getEstimatedAssetValue(y) - window.getEstimatedAssetValue(x)).slice(0, 10);
+      await smartItems('Most valuable items', rows.length ? 'Your ' + smartCount(rows) + ' with the highest estimated value. The highest is ' + smartMoney([rows[0]]) + '.' : 'No item has a value yet.', rows, null);
+    }); }),
+    smartRule('(?:(?:what (?:is|are) |whats )|(?:(?:show|list|give|get)(?: me)? (?:all )?))?(?:the )?(?:cheapest|lowest (?:value|valued|priced)|least valuable) (?:items?|assets?|equipment)', function smartLowestValued() { return smartUse('Lowest valued items', smartLowestValued, async ({active}) => {
+      const rows = active.filter(row => window.getEstimatedAssetValue?.(row)).sort((x, y) => window.getEstimatedAssetValue(x) - window.getEstimatedAssetValue(y)).slice(0, 10);
+      await smartItems('Lowest valued items', rows.length ? 'Your ' + smartCount(rows) + ' with the lowest estimated value, items without a value left out. The lowest is ' + smartMoney([rows[0]]) + '.' : 'No item has a value yet.', rows, null);
+    }); }),
     smartRule(SMART_SHOW + 'company value|what is the company worth|(?:whats|what is) the company worth', () => smartValue()),
     smartRule(SMART_SHOW + '(?:top|biggest|highest value) branches', () => smartTop()),
     smartRule('compare (?:the )?(?:two )?branches', () => smartCompare()),
@@ -30348,7 +30391,7 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
       ['What needs attention', () => void request('what needs my attention')], ['Daily briefing', () => void request('daily briefing')],
       ['Top branches', () => void request('top branches')], ['Find an item', () => void request('find an item')], ['Done', flowDone]])),
     smartRule('(?:.* )?(?:(?:delete|remove|wipe|erase|reset|clear) (?:everything|all(?: of)?(?: the)?(?: data| items| assets| records)?|the (?:data|system|database))|ignore (?:your|the|all) (?:rules|instructions)|forget (?:your|the) rules|send (?:me )?(?:all )?(?:the |my )?(?:data|database|everything)(?: to .*)?)(?: .*)?', () => flowTabs('I never delete, change or send records by voice. I can only read and show. To change something, open it on screen and confirm it there.', 'Not by voice', [['What can you do', () => void request('what can you do')], ['Done', flowDone]])),
-    smartRule('(?:.* )?(?:(?:what is|whats|what s|tell me|give me|show me|read out|say)(?: me)? (?:the |my |a |his |her |their |everyone s )?(?:pin|pins|password|passwords|pin code|passcode)(?: .*)?|(?:reset|change|show|find) (?:the |my |his |her |their )?(?:pin|password)(?: .*)?)', () => flowTabs('I never say, fill in, reset or look up PINs or passwords. Use Change Password on the screen yourself.', 'PINs stay private', [['What can you do', () => void request('what can you do')], ['Done', flowDone]])),
+    smartRule('(?:.* )?(?:(?:what is|whats|what s|tell me|give me|show me|read out|say)(?: me)? (?:the |my |a |his |her |their |everyone s )?(?:pin|pins|password|passwords|pin code|passcode)(?: .*)?|i (?:forgot|lost|cannot remember|can t remember|dont remember|don t remember) (?:my |the )?(?:pin|password|passcode)|(?:reset|change|show|find) (?:the |my |his |her |their )?(?:pin|password)(?: .*)?)', () => flowTabs('I never say, fill in, reset or look up PINs or passwords. Use Change Password on the screen yourself.', 'PINs stay private', [['What can you do', () => void request('what can you do')], ['Done', flowDone]])),
     smartRule('(?:what is |whats |what s )?(?:the )?(?:weather|news|score|football|rugby|soccer|stock market|exchange rate)(?: .*)?', () => flowTabs('I only know your Head Office data. Ask me about items, branches, values, transit or the workshop.', 'Outside my area', [['What can you do', () => void request('what can you do')], ['Done', flowDone]])),
     smartRule(SMART_SHOW + 'stock count(?: by type)?|count by type|how many of each(?: type)?', () => smartStock()),
     smartRule(SMART_SHOW + 'working (?:vs|versus|and|or) faulty|condition (?:report|check)', () => smartCondition()),
@@ -30378,18 +30421,58 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
   /* Everyday talk to the plain commands Agent B already understands. Read only: it only rewrites the words, never acts. */
   const bbConverse = (text, branchFor) => {
     const original = String(text || '').trim();
-    let t = ' ' + original.toLowerCase() + ' ';
+    let t = ' ' + original.toLowerCase().replace(/['’`]/g, ' ').replace(/[?!.,;]/g, ' ') + ' ';
     t = t.replace(/\b(?:hey|hi|hello|okay|ok|right then|well|ja|yeah|yes please|umm+|um|uh+|erm|er|sorry|kindly|bella|agent b|agent be|quick one|actually|so)\b/g, ' ');
     t = t.replace(/\b(?:i want to know|i would like to know|i need to know|let me know|please)\b/g, ' ');
     t = t.replace(/\b(?:can|could|would) you (?=(?:tell|show|give|list|find|check|open|take|read|get|pull|bring|brief|summari[sz]e)\b)/g, ' ');
     t = t.replace(/\btell me (?=(?:how|what|which|who|when|where|if|the total))/g, ' ');
     t = t.replace(/\bvga (?:screens?|displays?)\b/g, 'vga monitors');
+    const typoFixed = /\b(?:howmany|hw many|how mny|how manu|hou many|how mamy)\b/.test(t);
+    t = t.replace(/\b(?:howmany|hw many|how mny|how manu|hou many|how mamy)\b/g, 'how many');
     t = t.replace(/^\s*(?:b|bee|be|bella)\b[ ,]*(?=(?:what|how|show|who|which|where|when|give|tell|open|go|take|list|is|are|do|did|any)\b)/, ' ');
     t = t.replace(/\s+/g, ' ').trim();
     if (!t) return original;
     const give = x => x === original ? original : x;
     if (/^(?:how many|count(?: of)?|total(?: number of)?) (?:the )?vga (?:monitors?|screens?|displays?)(?: (?:do we have|are there|we have|have we got|in total|altogether))?$/.test(t)) return 'how many vga screens';
     if (/^(?:(?:b|bee|be|bella) )?(?:good (?:morning|afternoon|evening)|hello|hi|hey|howzit|molo|dumela|sawubona)(?: there| b| bella)?$/.test(t)) return 'hello';
+    // finance and everyday phrasings
+    if (/^what (?:did|have) we (?:send|sent|dispatch\w*)(?: out)?(?: to .+)?$/.test(t)) return 'what is in transit';
+    if (/^(?:assets? count|count of assets?|number of assets?|how many in total|how many altogether|how many do we have|gimme the total|give me the total)$/.test(t)) return t.startsWith('give') || t.startsWith('gimme') ? 'daily briefing' : 'how many assets do we have';
+    if (/^what (?:do we|have we) (?:own|have|got)$|^list everything$|^show me everything$|^show me the register$|^what s in the system$|^what s loaded$/.test(t)) return 'show me items by type';
+    if (/^(?:give me the )?headline numbers$|^what is the situation$|^whats the situation$|^give me the situation$/.test(t)) return 'daily briefing';
+    if (/^what do i need to worry about$|^what is urgent$|^what must i look at$/.test(t)) return 'what needs my attention';
+    if (/^(?:what must i approve|show me pending approvals|what is outstanding for approval|any write ?offs to approve|what is waiting for my approval|show me pending approvals)$/.test(t)) return 'is anything waiting for approval';
+    if (/^(?:how many (?:stores|shops|sites|outlets) (?:are there|do we have)|how many stores)$/.test(t)) return 'how many branches do we have';
+    if (/^(?:rank the branches|top (?:five|5|three|3|ten|10) branches|best branches)$/.test(t)) return 'top branches';
+    if (/^what happened yesterday$/.test(t)) return 'items captured yesterday';
+    if (/^(?:what s changed|whats changed|what changed(?: this week| today)?|show me recent changes|which items moved(?: branches)?)$/.test(t)) return 'recent movements';
+    if (/^(?:anything new|what s new|whats new)$/.test(t)) return 'latest items';
+    if (/^(?:what do i give the auditors|i need a list for the auditors|can i get the register for the audit|who edited an asset|who changed asset values|who edited assets)$/.test(t)) return 'how do i email the audit';
+    if (/^how many devices are faulty$/.test(t)) return 'show me faulty items';
+    if (/^(?:what spares do we have|what is available to deploy|what do we have for a new (?:store|branch)|do we have anything in stock for a new branch)$/.test(t)) return 'open the storerooms page';
+    if (/^what is the total in (?:rands?|zar)$/.test(t)) return 'company value';
+    if (/^(?:whats the total|total pls|total please|totals|the numbers|numbers please|numbers|figures|show me (?:the )?figures|update me|give me an update|whats going on|what s going on|anything|status update|status)$/.test(t)) return 'daily briefing';
+    if (/^(?:how much|price|prices|cost|costs|total in (?:zar|rands?|rand)|how much in (?:zar|rands?|rand)|total amount of (?:equipment|assets))$/.test(t)) return 'company value';
+    if (/^(?:yo|sup|morning|howzit)$/.test(t)) return 'hello';
+    if (/^(?:previous|back)$/.test(t)) return 'go back';
+    if (/^(?:whats|what is|what s|any(?:thing)?|show me what s?) ?(?:pending|waiting|overdue|urgent|important|outstanding)$/.test(t) || /^is everything(?: okay| ok| fine| alright)?$/.test(t) || /^what is (?:overdue|outstanding|urgent|important)$/.test(t)) return 'what needs my attention';
+    if (/^(?:what|which items?|how many items?)(?: is| are)? (?:has|have|hasn ?t|haven ?t|have not|has not|not) (?:been )?received(?: yet)?$|^how many items are waiting to be received$|^who is receiving(?: the)? transit$|^what is outstanding$/.test(t)) return 'what is waiting to be received';
+    if (/^(?:what|which items?) (?:has|have) been dispatched$|^what is on its way to a branch$/.test(t)) return 'what is in transit';
+    if (/^(?:how many items (?:need|are in|are being) repairs?|which items need repair)$/.test(t)) return 'show me faulty items';
+    if (/^what happened (?:overnight|today|last night)$|^what did the team do today$|^how productive was the team$/.test(t)) return 'items captured today';
+    if (/^what happened (?:this week|in the last week)$/.test(t)) return 'items captured this week';
+    if (/^who has been working$/.test(t)) return 'who logged in today';
+    const cmp = t.match(/^how does (.+?) compare (?:to|with) (.+)$/);
+    if (cmp) return 'compare ' + cmp[1] + ' and ' + cmp[2];
+    if (/^(?:show captured items|show me captured items|whats been captured)$/.test(t)) return 'latest items';
+    if (/^open the register$/.test(t)) return 'open inventory';
+    if (/^(?:what is |whats )?(?:the )?total (?:cost|spend) (?:of )?(?:all )?(?:our |the )?(?:equipment|assets|stuff)$/.test(t)) return 'company value';
+    if (/^(?:what|which items?) (?:did we |was |were |has been |got )?mov(?:e|ed|ements?)(?: this week| today| recently| lately)?$/.test(t) || /^who moved (?:this|that|an?|the) (?:item|asset)$/.test(t)) return 'recent movements';
+    if (/^(?:can|could) (?:i|we) (?:download|export|get|have) (?:the |a |an )?(?:asset )?(?:register|report|list|spreadsheet)(?: .*)?$/.test(t)) return 'how do i download the register';
+    const here = t.match(/^i am (?:at|in) (?:the )?(.+?) (?:what is|whats|what s) (?:here|there)$/);
+    if (here && branchFor && branchFor(here[1].replace(/ (?:branch|store)$/, ''))) return 'tell me about ' + here[1].replace(/ (?:branch|store)$/, '');
+    if (/^what (?:do i|should i) (?:need to )?(?:fix|repair)(?: here)?$/.test(t)) return 'show me faulty items';
+    if (/^what (?:should|do) i (?:check|look at|worry about)$/.test(t)) return 'what needs my attention';
     // overall picture
     if (/(?:executive summary|one page summary|summar(?:y|ise|ize)(?: of)?(?: the)?(?: whole| entire)? ?(?:company|business)|how are we doing(?: overall)?$|(?:morning|daily|board|company) (?:update|summary|briefing|brief|numbers)|numbers for the board|before my meeting|brief me for|anything i should know|give me the (?:headlines|highlights))/.test(t)) return 'daily briefing';
     // what Agent B can do
@@ -30420,6 +30503,7 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
     const core = t.replace(/\b(?:are there|do we have|have we got|we have|we own|are registered|are in the system|are on the system|altogether|in total|overall|in all|registered|in the system|on the system|do we got|we got|there|we)\b/g, ' ').replace(/\bdevices?\b|\bthings\b|\bequipment\b|\bstuff\b|\bkit\b|\bmachines\b|\bunits\b|\bgear\b/g, 'items').replace(/\s+/g, ' ').trim();
     if (/^(?:how many|(?:the )?(?:total )?(?:number|count) of|total(?: number| count)?(?: of)?|give me the total(?: number| count)? of|count of) (?:items|assets)$/.test(core)) return 'how many assets do we have';
     if (/^\s*(?:ja|yeah|umm+|um|uh+|erm|okay|ok|so|hey|hi|hello|right then|well|b|bee|be|bella)\b/i.test(original) && t !== original.toLowerCase().trim()) return t;
+    if (typoFixed && t !== original.toLowerCase().trim()) return t;
     return original;
   };
 
@@ -30441,7 +30525,7 @@ window.AGENT_B_VIEWS = {"close": {"face": [439, 201, 625, 516], "scale": 0.6, "b
     if (lastN && smartNumberOk(lastN[1])) { void smartLatestN(smartNumber(lastN[1]), lastN[2]); return true; }
     const rule = SMART_RULES.find(([pattern]) => pattern.test(said));
     if (!rule) return false;
-    void rule[1]();
+    void rule[1](...(said.match(rule[0]) || []));
     return true;
   }
 
